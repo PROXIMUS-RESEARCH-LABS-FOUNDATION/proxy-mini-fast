@@ -6,6 +6,6 @@
   "target": "mixed IQ1_S GGUF with offload",
   "target_device_memory_gb": 64,
   "model_artifacts": [],
-  "evaluation": "48 synthetic invoice prompts, exact first action, greedy decoding",
+  "evaluation": "code-v2, 16 Python functions, 48 trace, regression test and patch prompts, greedy decoding",
   "results": null
 }

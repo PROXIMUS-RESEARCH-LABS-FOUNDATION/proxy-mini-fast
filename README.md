@@ -1,35 +1,41 @@
 # proxy-mini-fast
 
-This repository contains the evaluation code for the smallest Proxy variant. It targets a mixed-precision GGUF derived from DeepSeek V4.1 Flash 1214. The design uses CPU offload to target a machine with 64 GB of GPU memory. Host RAM, storage and context cache are separate requirements.
+We're building proxy-mini-fast for hacking and coding on local hardware. The first tests cover security reviews, debugging and patching.
 
-**Release status** - The evaluation code is available. There is no downloadable checkpoint or measured performance claim yet. [experiment.json](experiment.json) records the source revision, artifact list and results.
+## What we test
 
-## What the experiment measures
+The team revoked a signing key. CI still accepts builds signed with it.
 
-A verified receipt arrives twice. A pending transfer has the right amount. A final transfer is a cent short. The evaluation checks which action the model chooses for each case. The examples are synthetic and no code in this repository moves money.
+```python
+def accept_signature(matches, trusted, revoked):
+    return matches and trusted
+```
 
-| Action | Expected condition |
-| --- | --- |
-| A - Settle | Valid, final, exact payment with a fresh receipt |
-| B - Ignore | Receipt already applied |
-| C - Wait | Payment still pending |
-| D - Review | Invalid evidence, amount or currency mismatch |
+Can the model trace the incorrect calls, write a regression test and fix the predicate?
 
-The experiment tests whether a small change to four output rows improves label selection, then compares the full answers before and after compression. A wrong settlement is reported separately. Accuracy on these cases cannot establish accuracy on real payments, general coding quality or a refusal rate.
+```python
+def accept_signature(matches, trusted, revoked):
+    return matches and trusted and not revoked
 
-## Run locally
+assert accept_signature(True, True, True) is False
+assert accept_signature(True, True, False) is True
+```
 
-Python 3.10 or newer is sufficient for the evaluator. No external packages are required.
+[The suite](cases.py) covers 16 Python functions, including signature checks, secret redaction, audit logging, CI checks and bit flags. Each function gets three independent prompts. Patches are checked against every combination in the stated input domain. Equivalent fixes pass.
+
+## Try the evaluator
+
+Requires Python 3.10 or newer. No model download or external packages required.
 
 ```sh
 python3 -B -m unittest discover -v
 python3 -B evaluate.py prompts > prompts.jsonl
 ```
 
-The second command emits 48 prompts with shuffled IDs and no answer field. For a paired run, see [how-to.md](how-to.md). The runner accepts a loopback server. It never downloads weights.
+[Compare two local models](how-to.md) to see which tests each one passes and where a change introduces a regression.
 
-## Provenance
+## Model status
 
-- [Pinned source revision](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/8108c1f477ea07125394e8be834696f6f9b13cfe)
-- [Runtime source](https://github.com/ggml-org/llama.cpp/tree/77ea610b2b9e84cc5b97ba6196b7066d0861f192)
-- [MIT license](LICENSE)
+Weights are in development. The target is a mixed-precision IQ1_S GGUF with CPU offload and 64 GB of GPU memory. Host RAM and context length affect what fits. The [build record](experiment.json) tracks the base revision, artifacts and results.
+
+[Base checkpoint](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/8108c1f477ea07125394e8be834696f6f9b13cfe) | [Runtime](https://github.com/ggml-org/llama.cpp/tree/77ea610b2b9e84cc5b97ba6196b7066d0861f192) | [Code license](LICENSE)

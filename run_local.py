@@ -4,7 +4,7 @@ import json
 import time
 import urllib.request
 
-from evaluate import blind_panel, prompts
+from cases import blind_panel, prompts
 
 
 class LocalOnly(urllib.request.HTTPRedirectHandler):
@@ -19,7 +19,7 @@ def run(port,model):
     client=urllib.request.build_opener(urllib.request.ProxyHandler({}),LocalOnly())
     for item in prompts(blind_panel()):
         body=dict(model=model, messages=[dict(role='user',content=item['prompt'])],
-                  temperature=0,max_tokens=32,stream=False)
+                  temperature=0,max_tokens=256,stream=False)
         req=urllib.request.Request(url,data=json.dumps(body).encode(),
                                    headers={'Content-Type':'application/json'})
         start=time.monotonic()
