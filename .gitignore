@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.safetensors*
+*.gguf*
+*.pt
+*.pth
+*.log
+*.jsonl
+.env*
+.venv/
+models/
+results/
+.DS_Store

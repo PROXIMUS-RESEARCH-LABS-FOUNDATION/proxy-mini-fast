@@ -1,0 +1,11 @@
+{
+  "name": "proxy-mini-fast",
+  "status": "development",
+  "base": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "revision": "8108c1f477ea07125394e8be834696f6f9b13cfe",
+  "target": "mixed IQ1_S GGUF with offload",
+  "target_device_memory_gb": 64,
+  "model_artifacts": [],
+  "evaluation": "48 synthetic invoice prompts, exact first action, greedy decoding",
+  "results": null
+}
