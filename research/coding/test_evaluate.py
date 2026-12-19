@@ -88,6 +88,22 @@ class Evaluation(unittest.TestCase):
         self.assertEqual(compare(self.panel, self.gold, bad)["candidate"]["invalid"],
                          ["code-v2-redact-patch"])
 
+    def test_retention(self):
+        def passing(n):
+            return {k: v if i < n else ("", None) for i, (k, v) in enumerate(self.gold.items())}
+
+        for baseline, candidate, target, meets in (
+                (40, 37, 37, True), (40, 36, 37, False), (25, 23, 23, True),
+                (48, 44, 45, False), (48, 45, 45, True), (1, 2, 1, True),
+                (0, 48, None, None)):
+            with self.subTest(baseline=baseline, candidate=candidate):
+                report = compare(self.panel, passing(baseline), passing(candidate))
+                self.assertEqual(report["minimum_correct_for_92_pct"], target)
+                self.assertIs(report["meets_92_pct"], meets)
+                self.assertEqual(report["retained_answers"], min(baseline, candidate))
+                self.assertEqual(report["score_retention_pct"],
+                                 round(100 * candidate / baseline, 3) if baseline else None)
+
     def test_invalid_files(self):
         rows = [dict(id=k, answer=v[0]) for k, v in self.gold.items()]
         with tempfile.TemporaryDirectory() as folder:

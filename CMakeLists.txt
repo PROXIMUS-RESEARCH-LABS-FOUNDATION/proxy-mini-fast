@@ -1,0 +1,33 @@
+cmake_minimum_required(VERSION 3.20)
+project(proxy_mini_fast LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Use the exact same tensor definitions as the converter and runtime.
+set(LLAMA_CPP_DIR "" CACHE PATH "Local checkout of the pinned llama.cpp source")
+find_package(Git REQUIRED)
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/tools/llama.cpp.rev" required_revision LIMIT_COUNT 1)
+execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${LLAMA_CPP_DIR}" rev-parse HEAD
+                OUTPUT_VARIABLE revision OUTPUT_STRIP_TRAILING_WHITESPACE)
+if(NOT revision STREQUAL required_revision)
+    message(FATAL_ERROR "Set -DLLAMA_CPP_DIR to a llama.cpp checkout at ${required_revision}")
+endif()
+set(GGML_METAL OFF CACHE BOOL "")
+set(GGML_OPENMP OFF CACHE BOOL "")
+add_subdirectory("${LLAMA_CPP_DIR}/ggml" ggml EXCLUDE_FROM_ALL)
+add_executable(pmf-inspect tools/inspect.cpp)
+target_link_libraries(pmf-inspect PRIVATE ggml-base)
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(pmf-fixture tools/checks/fixture.cpp)
+    target_link_libraries(pmf-fixture PRIVATE ggml-base)
+    add_test(NAME inspect COMMAND "${CMAKE_COMMAND}"
+        "-DINSPECT=$<TARGET_FILE:pmf-inspect>" "-DFIXTURE=$<TARGET_FILE:pmf-fixture>"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tools/checks/inspect.cmake")
+endif()
+add_executable(pmf-block tools/block.cpp)
+target_link_libraries(pmf-block PRIVATE ggml-base)
+if(BUILD_TESTING)
+    add_test(NAME iq1_s COMMAND pmf-block)
+endif()

@@ -11,3 +11,9 @@ __pycache__/
 models/
 results/
 .DS_Store
+/build/
+/artifacts/
+/work/
+/llama.cpp/
+*.gguf.*
+*.partial

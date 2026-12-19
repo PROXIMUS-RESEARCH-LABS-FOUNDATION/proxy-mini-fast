@@ -6,6 +6,14 @@
   "target": "mixed IQ1_S GGUF with offload",
   "target_device_memory_gb": 64,
   "model_artifacts": [],
-  "evaluation": "code-v2, 16 Python functions, 48 trace, regression test and patch prompts, greedy decoding",
-  "results": null
+  "evaluation": "code-v2, 16 Python functions, 48 trace, regression and patch prompts, greedy decoding",
+  "results": null,
+  "llama_cpp": "77ea610b2b9e84cc5b97ba6196b7066d0861f192",
+  "source_bytes": 510296712944,
+  "coding_score_retention_target_pct": 92,
+  "calibration_context": 512,
+  "initial_context": 4096,
+  "initial_parallelism": 1,
+  "engram_type": "IQ4_NL",
+  "output": "keep"
 }

@@ -154,7 +154,12 @@ def score(panel, answers):
 def compare(panel, a, b):
     baseline, orig = score(panel, a)
     candidate, new = score(panel, b)
+    # A gain on a new problem must not hide a lost answer in the overlap count.
+    minimum = (92 * len(orig) + 99) // 100 if orig else None
     return dict(reference=baseline, candidate=candidate,
+                score_retention_pct=round(100 * len(new) / len(orig), 3) if orig else None,
+                retained_answers=len(orig & new), minimum_correct_for_92_pct=minimum,
+                meets_92_pct=len(new) >= minimum if orig else None,
                 regressions=sorted(orig - new), improvements=sorted(new - orig))
 
 
@@ -165,6 +170,8 @@ def main():
     p = cmd.add_parser("compare")
     p.add_argument("baseline")
     p.add_argument("candidate")
+    p.add_argument("--check-retention", action="store_true",
+                   help="check 92%% score retention instead of demanding a perfect candidate")
     args = cli.parse_args()
     panel = blind_panel()
     if args.command == "prompts":
@@ -176,6 +183,8 @@ def main():
     except (OSError, ValueError, RecursionError) as error:
         cli.error(str(error))
     print(json.dumps(result, indent=2))
+    if args.check_retention:
+        return int(result["meets_92_pct"] is not True)
     return int(bool(result["candidate"]["failed"]))
 
 
